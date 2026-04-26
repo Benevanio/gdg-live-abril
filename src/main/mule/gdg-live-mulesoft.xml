@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:spring="http://www.mulesoft.org/schema/mule/spring" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/spring http://www.mulesoft.org/schema/mule/spring/current/mule-spring.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="21573b06-330b-4395-8ef7-527bbdd63f7d" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="gdg-live-mulesoftFlow" doc:id="31b37d8a-e6ce-4ea0-83df-d84ad897ca5c" >
+		<http:listener doc:name="Listener" doc:id="b5cf98d8-2231-4e91-8868-23580a000e0c" config-ref="HTTP_Listener_config" path="/gdg"/>
+		<ee:transform doc:name="Array Users" doc:id="6ada71be-65a7-41c8-a791-9092b0d069e1">
+				<ee:message>
+					<ee:set-payload><![CDATA[[
+  { "id": 1, "name": "João", "LastName": "Davi", "age": 25 },
+  { "id": 2, "name": "Maria", "age": 30 }
+]]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		<ee:transform doc:name="Map Users" doc:id="e33c44b3-28ee-4c95-a70e-f9d77ecdb131" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload map (user) -> {
+    userId: user.id,
+    fullName: upper(user.name) +" "+ upper(user.LastName),
+    isAdult: user.age >= 18
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="TRACE" doc:name="Payload transformado" doc:id="9c6409d3-db21-4e3d-b895-44f69e3cd157" message="Payload transformado: #[payload]" />
+		<error-handler ref="UserGlobalError" />
+	</flow>
+</mule>

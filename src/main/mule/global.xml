@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="UserGlobalError" doc:id="f4538a12-c5a0-465d-9873-40c64bd48443" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="e5601b66-27ff-40c5-b45f-9413656addfd" type="ANY">
+			<ee:transform doc:name="Transform Message" doc:id="b3dc17f4-687e-482c-91e5-b28ea4e75029" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"ErrorDescription": error.detailedDescription,
+	"EventId": correlationId,
+	"Errocause": error.cause,
+	"Payload": error.errorMessage.payload default "Payload not Found",
+	"ErrorDetaildDescription": error.detailedDescription
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+			<logger level="INFO" doc:name="Logger" doc:id="7e9125c3-8fa2-4a99-b537-1ac0545220d5" message="GlobalError #[payload]"/>
+		</on-error-propagate>
+	</error-handler>
+</mule>
