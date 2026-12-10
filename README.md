@@ -1,79 +1,35 @@
-# 🚀 GDG Americana — Live Abril
+# gdg-live-abril
 
-## Introdução ao MuleSoft + Construção de API
+Aplicação MuleSoft criada ao vivo no GDG Americana (live de abril de 2026) para demonstrar, de forma prática, como construir uma API com a Anypoint Platform: fluxo HTTP, transformação de dados com DataWeave e tratamento global de erros.
 
-Este projeto foi desenvolvido como parte de uma live do GDG Americana com o objetivo de demonstrar, de forma prática, como construir uma API utilizando o **MuleSoft** e a **Anypoint Platform**.
+![MuleSoft](https://img.shields.io/badge/MuleSoft-00A0DF?style=for-the-badge&logo=mulesoft&logoColor=white)
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![DataWeave](https://img.shields.io/badge/DataWeave_2.0-00A0DF?style=for-the-badge)
+![Maven](https://img.shields.io/badge/Apache_Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 
----
+> Projeto didático, feito durante uma live do GDG Americana. A API trabalha com dados mockados (não há banco de dados nem integração externa nesta etapa) e tem foco na clareza do fluxo, não na complexidade. O README original prevê evoluções futuras (integração com APIs externas e Salesforce, API-led connectivity, segurança e deploy), mas nada disso está implementado nos arquivos lidos.
 
-## 🎯 Objetivo
+## O que o projeto faz
 
-Apresentar os conceitos básicos do MuleSoft através da construção de uma API simples, focando em:
+- Expõe um endpoint HTTP (`GET /gdg`) com um HTTP Listener na porta 8081.
+- Monta um payload mockado com usuários (etapa "Transform (Array Users)").
+- Transforma os dados com DataWeave: renomeia campos, concatena o nome completo e aplica a regra de negócio `isAdult`.
+- Registra o payload transformado no console com um Logger.
+- Referencia um tratamento global de erros.
 
-* Criação de um fluxo (`flow`)
-* Exposição de endpoint HTTP
-* Transformação de dados com **DataWeave**
-* Estrutura básica de uma aplicação Mule
-
----
-
-## 🧠 Conceitos abordados
-
-* API-led (visão inicial)
-* Fluxos no Mule
-* HTTP Listener
-* Transform Message
-* DataWeave
-* Logging
-* Tratamento de erros (global)
-
----
-
-## ⚙️ Tecnologias utilizadas
-
-* MuleSoft Anypoint Studio
-* Mule Runtime 4.x
-* DataWeave 2.0
-* Java 8/11
-* Maven
-
----
-
-## ▶️ Como executar o projeto
-
-### Pré-requisitos
-
-* Java (JDK 8 ou 11)
-* Maven
-* Anypoint Studio
-
----
-
-### Passos
-
-1. Clone o repositório:
-
-```bash
-git clone https://github.com/Benevanio/gdg-live-abril.git
-```
-
-2. Importe o projeto no Anypoint Studio
-
-3. Execute o projeto
-
----
-
-## 🌐 Endpoint disponível
+## Endpoint disponível
 
 Após iniciar a aplicação:
 
-```
+```http
 GET http://localhost:8081/gdg
 ```
 
----
+Porta `8081` e caminho `/gdg` confirmados em `src/main/mule/gdg-live-mulesoft.xml`.
 
-## 🧪 Exemplo de resposta
+## Exemplo de resposta
+
+Exemplo do README original (dados mockados):
 
 ```json
 [
@@ -90,73 +46,91 @@ GET http://localhost:8081/gdg
 ]
 ```
 
----
+## Fluxo da aplicação
 
-## 🔄 Fluxo da aplicação
-
-O fluxo principal segue a seguinte estrutura:
-
-```
+```text
 HTTP Listener → Transform (Mock Data) → Transform (DataWeave) → Logger → Response
 ```
 
-### Etapas:
+1. **HTTP Listener** — expõe o endpoint `/gdg`.
+2. **Transform (Array Users)** — define um payload mockado com usuários.
+3. **Transform (Map Users)** — aplica a transformação DataWeave (renomeia campos, concatena nome, aplica `isAdult`).
+4. **Logger** — exibe o payload transformado no console.
+5. **Error Handler** — referência a um tratamento global de erros.
 
-1. **HTTP Listener**
+## Tecnologias
 
-   * Expõe o endpoint `/gdg`
+- **MuleSoft Anypoint Studio** e **Mule Runtime 4.11.0** (conforme `pom.xml` e `mule-artifact.json`)
+- **DataWeave 2.0**
+- **Java** — versão 17, conforme `javaSpecificationVersions` em `mule-artifact.json`
+- **Maven** (plugin `mule-maven-plugin` 4.7.0)
+- Conectores Mule: HTTP Connector 1.11.1 e Sockets Connector 1.2.7; módulo Spring 2.1.1 (conforme `pom.xml`)
 
-2. **Transform (Array Users)**
+> ⚠️ **Divergência encontrada:** o README original lista "Java 8/11" nos pré-requisitos, mas o `mule-artifact.json` do projeto exige Java 17 (`"javaSpecificationVersions": ["17"]`). Use o JDK 17.
 
-   * Define um payload mockado com usuários
+## Pré-requisitos
 
-3. **Transform (Map Users)**
+- Java (JDK 17, conforme `mule-artifact.json`)
+- Maven
+- Anypoint Studio
 
-   * Aplica transformação com DataWeave:
+## Como rodar
 
-     * Renomeia campos
-     * Concatena nome
-     * Aplica regra de negócio (`isAdult`)
+### 1. Clonar o repositório
 
-4. **Logger**
+```bash
+git clone https://github.com/Benevanio/gdg-live-abril.git
+cd gdg-live-abril
+```
 
-   * Exibe o payload transformado no console
+### 2. Importar e executar no Anypoint Studio
 
-5. **Error Handler**
+1. Importe o projeto no Anypoint Studio.
+2. Execute a aplicação.
 
-   * Referência a um tratamento global de erros
+Depois de iniciar, teste o endpoint:
 
----
+```bash
+curl http://localhost:8081/gdg
+```
 
-## 📈 Próximos passos (roadmap)
+> ⚠️ **Não confirmado nos arquivos lidos:** o README original não traz comandos Maven de build/execução (como `mvn clean install` ou `mvn package`), então eles não foram incluídos aqui — confira a documentação do Anypoint Studio antes de rodar fora da IDE.
 
-Este projeto será evoluído nas próximas etapas da série:
+## Estrutura
 
-* Integração com APIs externas
-* Integração com Salesforce
-* Implementação de API-led connectivity
-* Segurança (OAuth / Policies)
-* Deploy e boas práticas
+```text
+gdg-live-abril/
+├── src/
+│   ├── main/
+│   │   ├── mule/            # Fluxos Mule: gdg-live-mulesoft.xml e global.xml
+│   │   └── resources/       # Recursos da aplicação
+│   └── test/                # Testes
+├── exchange-docs/
+│   └── home.md              # Documento do Anypoint Exchange (vazio)
+├── mule-artifact.json       # Metadados da aplicação Mule (runtime 4.11.0, Java 17)
+├── pom.xml                  # Dependências e build Maven
+└── LICENSE
+```
 
----
+## Como contribuir
 
-## 💡 Observações
+1. Faça um fork do repositório.
+2. Crie uma branch para a sua mudança (`git checkout -b minha-mudanca`).
+3. Faça commit das alterações (`git commit -m "Descreva a mudança"`).
+4. Envie para o seu fork (`git push origin minha-mudanca`) e abra um Pull Request.
 
-* O projeto utiliza dados mockados para fins didáticos
-* Foco na clareza do fluxo, não na complexidade
-* Ideal para quem está começando com MuleSoft
+Sugestões bem-vindas: corrigir a versão do Java no README original, documentar os comandos Maven de build e avançar o roadmap (integração com APIs externas, segurança e deploy).
 
----
+## Licença
 
-## 👨‍💻 Autor
+[MIT](https://choosealicense.com/licenses/mit/) — veja o arquivo [`LICENSE`](LICENSE).
 
-**Benevanio Santos**
-🔗 https://github.com/Benevanio
+## Autor
 
----
+- [Benevanio Santos](https://github.com/Benevanio) — [LinkedIn](https://www.linkedin.com/in/bene-tesla/) · [Portfólio](https://bene-teslav1.vercel.app/) · [Instagram](https://www.instagram.com/bene_tesla/)
 
-## 📢 Sobre a live
+## Referências
 
-Este projeto faz parte de uma série de conteúdos voltados para introdução e evolução prática no ecossistema MuleSoft.
-
----
+- [MuleSoft Anypoint Platform](https://www.mulesoft.com/platform/anypoint-platform)
+- [DataWeave](https://docs.mulesoft.com/dataweave/)
+- [GDG Americana](https://gdg.community.dev/gdg-americana/)
